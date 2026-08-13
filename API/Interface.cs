@@ -1,10 +1,10 @@
 ﻿using Modules.Services;
 using System.Data;
-using Modules.Models;
 using System.Reflection;
+using Modules.Interfaces;
 
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Modules.Class;
+using Modules.Intergrations;
 
 namespace Presentation;
 
@@ -24,11 +24,11 @@ public static class Interface
             return factory.CreateConnection();
         });
 
-        var handlers = _assemblies
+        var Intergrations = _assemblies
         .SelectMany(a => a.GetTypes())
         .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Handler"));
 
-        foreach (var handler in handlers)
+        foreach (var handler in Intergrations)
         {
             // Assume convention: Interface name is "I" + class name without "Handler"
             var serviceInterface = handler.GetInterfaces()

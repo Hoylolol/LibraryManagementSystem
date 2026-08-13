@@ -1,4 +1,4 @@
-﻿namespace Modules.Services
+﻿namespace Modules.Interfaces
 {
     public interface ICancellationTokenService
     {

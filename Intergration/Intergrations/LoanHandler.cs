@@ -1,10 +1,11 @@
 ﻿using Modules.Services;
+using Modules.Interfaces;
 using Modules.Model;
 using System.Data;
 using System.Text.Json;
 using Modules.Classes;
 
-namespace Modules.Handlers;
+namespace Modules.Intergrations;
 
 public class LoanHandler : ILoanService
 {
@@ -12,11 +13,13 @@ public class LoanHandler : ILoanService
     private readonly string _bookTableName = "Book";
 
     private readonly IDbConnection _connection;
+    private readonly IDbConnectionService _dbConnectionService;
     private readonly ILocalStorageService _localStorageService;
 
-    public LoanHandler(IDbConnection connection, ILocalStorageService localStorageService)
+    public LoanHandler(IDbConnection connection, IDbConnectionService dbConnectionService, ILocalStorageService localStorageService)
     {
         _connection = connection;
+        _dbConnectionService = dbConnectionService;
         _localStorageService = localStorageService;
     }
 
@@ -30,7 +33,7 @@ public class LoanHandler : ILoanService
         else
         {
             string query = $"SELECT * FROM {_tableName}";
-            actionResult = DatabaseService.ExecuteQuery(_connection, query);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -95,7 +98,7 @@ public class LoanHandler : ILoanService
             string decrementQuery = $"UPDATE {_bookTableName} SET AvailableQuantity = AvailableQuantity - 1 " +
                                      "WHERE Id = @BookId AND AvailableQuantity > 0";
             var decrementParam = new Dictionary<string, object> { ["@BookId"] = request.BookId };
-            var decrementResult = DatabaseService.ExecuteQuery(_connection, decrementQuery, decrementParam);
+            var decrementResult = _dbConnectionService.ExecuteQuery(_connection, decrementQuery, decrementParam);
 
             if (!decrementResult.IsSuccess)
             {
@@ -113,7 +116,7 @@ public class LoanHandler : ILoanService
                 ["@BorrowedAt"] = DateTime.UtcNow,
                 ["@DueDate"] = DateTime.UtcNow.AddDays(request.LoanPeriodDays)
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, insertQuery, insertParam);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, insertQuery, insertParam);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -173,7 +176,7 @@ public class LoanHandler : ILoanService
                 ["@Id"] = request.Id,
                 ["@ReturnedAt"] = DateTime.UtcNow
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, returnQuery, returnParam);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, returnQuery, returnParam);
 
             if (actionResult.IsSuccess)
             {
@@ -181,7 +184,7 @@ public class LoanHandler : ILoanService
                                          $"WHERE Id = (SELECT BookId FROM {_tableName} WHERE Id = @Id) " +
                                          "AND AvailableQuantity < Quantity";
                 var incrementParam = new Dictionary<string, object> { ["@Id"] = request.Id };
-                DatabaseService.ExecuteQuery(_connection, incrementQuery, incrementParam);
+                _dbConnectionService.ExecuteQuery(_connection, incrementQuery, incrementParam);
             }
         }
 
@@ -202,7 +205,7 @@ public class LoanHandler : ILoanService
         {
             string query = $"DELETE FROM {_tableName} WHERE Id = @Id";
             var param = new Dictionary<string, object> { ["@Id"] = request.Id };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;

@@ -1,21 +1,24 @@
 ﻿using Modules.Services;
+using Modules.Interfaces;
 using Modules.Model;
 using System.Data;
 using System.Text.Json;
 using Modules.Classes;
 
-namespace Modules.Handlers;
+namespace Modules.Intergrations;
 
 public class BookHandler : IBookService
 {
     private readonly string _tableName = "Book";
 
     private readonly IDbConnection _connection;
+    private readonly IDbConnectionService _dbConnectionService;
     private readonly ILocalStorageService _localStorageService;
 
-    public BookHandler(IDbConnection connection, ILocalStorageService localStorageService)
+    public BookHandler(IDbConnection connection, IDbConnectionService dbConnectionService, ILocalStorageService localStorageService)
     {
         _connection = connection;
+        _dbConnectionService = dbConnectionService;
         _localStorageService = localStorageService;
     }
 
@@ -29,7 +32,7 @@ public class BookHandler : IBookService
         else
         {
             string query = $"SELECT * FROM {_tableName}";
-            actionResult = DatabaseService.ExecuteQuery(_connection, query);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -74,7 +77,7 @@ public class BookHandler : IBookService
                 ["@PublishedYear"] = request.PublishedYear,
                 ["@Quantity"] = request.Quantity
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -125,7 +128,7 @@ public class BookHandler : IBookService
                 ["@PublishedYear"] = request.PublishedYear,
                 ["@Quantity"] = request.Quantity
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -145,7 +148,7 @@ public class BookHandler : IBookService
         {
             string query = $"DELETE FROM {_tableName} WHERE Id = @Id";
             var param = new Dictionary<string, object> { ["@Id"] = request.Id };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;

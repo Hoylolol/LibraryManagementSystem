@@ -1,9 +1,9 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Modules.Classes;
-using Modules.Services;
+using Modules.Interfaces;
 using System.Text.Json;
 
-namespace Modules.Class;
+namespace Modules.Intergrations;
 
 public class LocalStorageHandler : ILocalStorageService
 {

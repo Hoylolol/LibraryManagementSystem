@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using Modules.Interfaces;
 
 namespace Modules.Services
 {

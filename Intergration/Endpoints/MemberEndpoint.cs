@@ -1,6 +1,6 @@
 ﻿using Modules.Extensions;
 using Modules.Model;
-using Modules.Services;
+using Modules.Interfaces;
 using Modules.Validation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -11,7 +11,7 @@ namespace Modules.Endpoints
     public class MemberEndpoint
     {
         private static string endpoint = "/Member";
-        private static string tag = "Member Tag";
+        private static string tag = "For Member";
 
         public static void Register(IEndpointRouteBuilder app)
         {

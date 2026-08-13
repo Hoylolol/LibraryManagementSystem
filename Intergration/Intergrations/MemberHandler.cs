@@ -1,21 +1,24 @@
 ﻿using Modules.Services;
+using Modules.Interfaces;
 using Modules.Model;
 using System.Data;
 using System.Text.Json;
 using Modules.Classes;
 
-namespace Modules.Handlers;
+namespace Modules.Intergrations;
 
 public class MemberHandler : IMemberService
 {
     private readonly string _tableName = "Member";
 
     private readonly IDbConnection _connection;
+    private readonly IDbConnectionService _dbConnectionService;
     private readonly ILocalStorageService _localStorageService;
 
-    public MemberHandler(IDbConnection connection, ILocalStorageService localStorageService)
+    public MemberHandler(IDbConnection connection, IDbConnectionService dbConnectionService, ILocalStorageService localStorageService)
     {
         _connection = connection;
+        _dbConnectionService = dbConnectionService;
         _localStorageService = localStorageService;
     }
 
@@ -29,7 +32,7 @@ public class MemberHandler : IMemberService
         else
         {
             string query = $"SELECT * FROM {_tableName}";
-            actionResult = DatabaseService.ExecuteQuery(_connection, query);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -75,7 +78,7 @@ public class MemberHandler : IMemberService
                 ["@RegisteredAt"] = DateTime.UtcNow,
                 ["@IsActive"] = true
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -120,7 +123,7 @@ public class MemberHandler : IMemberService
                 ["@Email"] = request.Email,
                 ["@Phone"] = (object?)request.Phone ?? DBNull.Value
             };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;
@@ -140,7 +143,7 @@ public class MemberHandler : IMemberService
         {
             string query = $"DELETE FROM {_tableName} WHERE Id = @Id";
             var param = new Dictionary<string, object> { ["@Id"] = request.Id };
-            actionResult = DatabaseService.ExecuteQuery(_connection, query, param);
+            actionResult = _dbConnectionService.ExecuteQuery(_connection, query, param);
         }
 
         result.IsSuccess = actionResult.IsSuccess;

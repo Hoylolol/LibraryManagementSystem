@@ -1,7 +1,7 @@
 ﻿using Modules.Classes;
 using System.Data;
 
-namespace Modules.Services
+namespace Modules.Interfaces
 {
     public interface ILocalStorageService
     {
